@@ -1,5 +1,6 @@
 import useUser from "@/hooks/useUser";
 import { User } from "lucide-react";
+import Link from "next/link";
 import React, { useState } from "react";
 
 export default function Navbar() {
@@ -27,7 +28,15 @@ export default function Navbar() {
           </p>
         </button>
         {openMenu && (
-          <div className="absolute top-full w-full rounded-md bg-white p-1.5">
+          <div className="absolute top-full flex w-full flex-col gap-2 rounded-md bg-white p-1.5">
+            <Link
+              href={`/profile`}
+              // className="w-full rounded-lg py-1 text-center text-sm text-black hover:bg-gray-200"
+            >
+              <div className="w-full rounded-lg py-1 text-center text-sm text-black hover:bg-gray-200">
+                Profile
+              </div>
+            </Link>
             <button
               onClick={handleLogout}
               className="w-full rounded-lg bg-red-500 py-1 text-center text-sm text-white"

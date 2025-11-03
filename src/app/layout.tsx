@@ -19,11 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${poppins.className} bg-gradient-to-r from-indigo-500 to-teal-400 p-4`}
-      >
-        <main>{children}</main>
-      </body>
+      <body className={`${poppins.className}`}>{children}</body>
     </html>
   );
 }

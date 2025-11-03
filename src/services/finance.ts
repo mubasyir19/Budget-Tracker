@@ -17,6 +17,20 @@ export const getAllTransaction = async () => {
   }
 };
 
+export const getSummaryTransaction = async () => {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BUDGET}/summary`, {
+      credentials: "include",
+    });
+
+    const data = await res.json();
+
+    return data;
+  } catch (error) {
+    throw new Error((error as Error).message || "Network error");
+  }
+};
+
 export const addNewTransaction = async (input: TransactionForm) => {
   try {
     const res = await fetch(

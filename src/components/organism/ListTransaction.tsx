@@ -1,15 +1,22 @@
 "use client";
 
 import TransactionItem from "../molecules/TransactionItem";
-import { useTransactions } from "@/hooks/useTransactions";
 import { useEffect, useState } from "react";
 import DeleteModals from "../molecules/DeleteModals";
 import { toast } from "sonner";
-import { deleteTransaction } from "@/services/finance";
 import { TransactionStats } from "@/types/transaction";
+import { useTransactionStore } from "@/stores/transactionStore";
+import { formatRupiah } from "@/helpers/formatRupiah";
 
 export default function ListTransaction() {
-  const { transactions, loading, error, fetchTransaction } = useTransactions();
+  const {
+    transactions,
+    isLoadingStore,
+    isErrorStore,
+    fetchTransaction,
+    deleteTransactionStore,
+  } = useTransactionStore();
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isModalDeleteOpen, setIsModalDeleteOpen] = useState<boolean>(false);
   const [filters, setFilters] = useState({
@@ -18,9 +25,11 @@ export default function ListTransaction() {
     period: "",
   });
   const [stats, setStats] = useState<TransactionStats>({
-    todayCount: 0,
-    monthCount: 0,
-    dailyAverage: 0,
+    dailyIncome: 0,
+    monthlyIncome: 0,
+    dailyExpense: 0,
+    monthlyExpense: 0,
+    averageDailyExpense: 0,
   });
 
   const filteredTransactions =
@@ -63,8 +72,8 @@ export default function ListTransaction() {
   const confirmDelete = async () => {
     if (selectedId) {
       try {
-        await deleteTransaction(selectedId);
-        await fetchTransaction();
+        await deleteTransactionStore(selectedId);
+        // await fetchTransaction();
       } catch (err) {
         toast.error("Gagal hapus data");
         console.error("Gagal menghapus:", err);
@@ -76,34 +85,70 @@ export default function ListTransaction() {
   };
 
   useEffect(() => {
-    if (!transactions) return;
+    if (!transactions || transactions.length === 0) return;
 
     const now = new Date();
     const today = now.toDateString();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 
-    // Today's transactions
-    const todayTransactions = transactions.filter(
+    // Pisahkan pemasukan dan pengeluaran
+    const incomeTransactions = transactions.filter((t) => t.type === "income");
+    const expenseTransactions = transactions.filter(
+      (t) => t.type === "expense",
+    );
+
+    // --- HARIAN ---
+    const todayIncomes = incomeTransactions.filter(
+      (t) => new Date(t.transaction_date).toDateString() === today,
+    );
+    const todayExpenses = expenseTransactions.filter(
       (t) => new Date(t.transaction_date).toDateString() === today,
     );
 
-    // This month's transactions
-    const monthTransactions = transactions.filter((t) => {
+    const dailyIncome = todayIncomes.reduce(
+      (sum, t) => sum + (t.amount || 0),
+      0,
+    );
+    const dailyExpense = todayExpenses.reduce(
+      (sum, t) => sum + (t.amount || 0),
+      0,
+    );
+
+    // --- BULANAN ---
+    const monthIncomes = incomeTransactions.filter((t) => {
       const date = new Date(t.transaction_date);
       return (
         date.getMonth() === currentMonth && date.getFullYear() === currentYear
       );
     });
 
-    // Daily average for this month
+    const monthExpenses = expenseTransactions.filter((t) => {
+      const date = new Date(t.transaction_date);
+      return (
+        date.getMonth() === currentMonth && date.getFullYear() === currentYear
+      );
+    });
+
+    const monthlyIncome = monthIncomes.reduce(
+      (sum, t) => sum + (t.amount || 0),
+      0,
+    );
+    const monthlyExpense = monthExpenses.reduce(
+      (sum, t) => sum + (t.amount || 0),
+      0,
+    );
+
+    // --- RATA-RATA PENGELUARAN HARIAN ---
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    const dailyAverage = monthTransactions.length / daysInMonth;
+    const averageDailyExpense = monthlyExpense / daysInMonth;
 
     setStats({
-      todayCount: todayTransactions.length,
-      monthCount: monthTransactions.length,
-      dailyAverage: Math.round(dailyAverage * 100) / 100,
+      dailyIncome,
+      monthlyIncome,
+      dailyExpense,
+      monthlyExpense,
+      averageDailyExpense: Math.round(averageDailyExpense * 100) / 100,
     });
   }, [transactions]);
 
@@ -117,20 +162,20 @@ export default function ListTransaction() {
         <div className="from-info to-secondary flex items-center justify-center rounded-xl bg-linear-to-br py-3">
           <div className="text-center">
             <p className="text-base font-medium text-white">
-              Transaksi Hari Ini
+              Pengeluaran Hari Ini
             </p>
             <p className="mt-2 text-xl font-semibold text-white">
-              {loading ? "..." : stats.todayCount}
+              {isLoadingStore ? "..." : formatRupiah(stats.dailyExpense)}
             </p>
           </div>
         </div>
         <div className="from-info to-secondary flex items-center justify-center rounded-xl bg-linear-to-br py-3">
           <div className="text-center">
             <p className="text-base font-medium text-white">
-              Transaksi Bulan Ini
+              Pengeluaran Bulan Ini
             </p>
             <p className="mt-2 text-xl font-semibold text-white">
-              {loading ? "..." : stats.monthCount}
+              {isLoadingStore ? "..." : formatRupiah(stats.monthlyExpense)}
             </p>
           </div>
         </div>
@@ -138,7 +183,7 @@ export default function ListTransaction() {
           <div className="text-center">
             <p className="text-base font-medium text-white">Rata-rata Harian</p>
             <p className="mt-2 text-xl font-semibold text-white">
-              {loading ? "..." : stats.dailyAverage}
+              {isLoadingStore ? "..." : formatRupiah(stats.averageDailyExpense)}
             </p>
           </div>
         </div>
@@ -189,26 +234,18 @@ export default function ListTransaction() {
             </select>
           </div>
         </div>
-        <div className="">
-          <button
-            onClick={fetchTransaction}
-            className="w-full cursor-pointer rounded-md bg-green-500 px-4 py-1 text-center text-sm font-semibold text-white duration-200 hover:bg-green-500/80 lg:text-base"
-          >
-            Refresh
-          </button>
-        </div>
       </div>
       <div
         id="transaction-list"
         className="mt-4 space-y-3 overflow-y-auto lg:h-72"
       >
-        {loading ? (
+        {isLoadingStore ? (
           <p className="text-center text-base font-semibold text-black lg:text-lg">
             Loading...
           </p>
-        ) : error ? (
+        ) : isErrorStore ? (
           <p className="text-base font-semibold text-red-500 lg:text-lg">
-            {error}
+            {isErrorStore}
           </p>
         ) : !transactions || transactions.length === 0 ? (
           <div className="my-4 text-center">
