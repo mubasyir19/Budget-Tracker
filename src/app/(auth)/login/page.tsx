@@ -26,10 +26,7 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const response = await login(formData);
-
-      console.log("form login = ", formData);
-      console.log("isi response = ", response);
+      await login(formData);
 
       toast.success("Berhasil Login");
 
@@ -40,7 +37,7 @@ export default function LoginPage() {
 
       setTimeout(() => {
         router.push("/");
-      }, 2000);
+      }, 1000);
     } catch (error) {
       setError((error as Error).message);
       toast.error((error as Error).message);
@@ -66,6 +63,7 @@ export default function LoginPage() {
             type="text"
             id="username"
             name="username"
+            disabled={loading}
             value={formData.username}
             onChange={handleChange}
             placeholder="jhon_doe"
@@ -81,6 +79,7 @@ export default function LoginPage() {
             id="password"
             name="password"
             placeholder="Type your password"
+            disabled={loading}
             value={formData.password}
             onChange={handleChange}
             className="mt-1.5 w-full border-b border-gray-300 py-1.5 text-white duration-100 placeholder:text-gray-300 focus:border-white focus:outline-none"
@@ -90,6 +89,7 @@ export default function LoginPage() {
         <div className="">
           <button
             type="submit"
+            disabled={loading}
             className="w-full cursor-pointer rounded-md bg-green-500 py-2 text-center text-sm font-semibold text-white duration-200 hover:bg-green-600"
           >
             {loading ? "Loading ..." : "Login"}

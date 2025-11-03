@@ -13,7 +13,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex h-screen w-full items-center justify-center">
+    <main className="flex h-screen w-full items-center justify-center bg-gradient-to-r from-indigo-500 to-teal-400 p-4">
       {children}
       <Toaster position="bottom-right" richColors />
     </main>

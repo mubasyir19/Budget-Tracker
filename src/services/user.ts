@@ -1,4 +1,4 @@
-import { dataLogin, dataRegister } from "@/types/user";
+import { dataLogin, dataRegister, UserProfile } from "@/types/user";
 
 export async function login(data: dataLogin) {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_BUDGET}/user/login`, {
@@ -46,6 +46,25 @@ export async function profileService() {
   if (!res.ok) {
     const errorData = await res.json();
     throw new Error(errorData.message || "Failed get profile");
+  }
+
+  return res.json();
+}
+
+export async function updateProfileService(input: Partial<UserProfile>) {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_BUDGET}/user/profile/edit`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(input),
+    },
+  );
+
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.message || "Failed edit account");
   }
 
   return res.json();

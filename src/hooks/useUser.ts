@@ -1,4 +1,8 @@
-import { logoutService, profileService } from "@/services/user";
+import {
+  logoutService,
+  profileService,
+  updateProfileService,
+} from "@/services/user";
 import { UserProfile } from "@/types/user";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -26,7 +30,6 @@ export default function useUser() {
     setIsLoading(true);
     try {
       const logout = await logoutService();
-      console.log("isi logout hooks = ", logout);
       if (logout.code === "SUCCESS") {
         router.push("/login");
         return logout;
@@ -39,9 +42,35 @@ export default function useUser() {
     }
   };
 
+  const handleEditProfile = async (input: Partial<UserProfile>) => {
+    setIsLoading(true);
+    try {
+      const response = await updateProfileService(input);
+      if (response.code === "SUCCESS") {
+        // Update state user setelah berhasil edit
+        setUser((prev) => ({ ...prev, ...input }) as UserProfile);
+        return response;
+      } else {
+        throw new Error(response.message || "Failed to update profile");
+      }
+    } catch (error) {
+      setError((error as Error).message);
+      throw error;
+    } finally {
+      setIsLoading(true);
+    }
+  };
+
   useEffect(() => {
     getProfile();
   }, []);
 
-  return { user, error, isLoading, handleLogout };
+  return {
+    user,
+    error,
+    isLoading,
+    getProfile,
+    handleEditProfile,
+    handleLogout,
+  };
 }

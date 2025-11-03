@@ -1,34 +1,24 @@
-import { Summary } from "@/types/summary";
 import { useEffect, useState } from "react";
+import { getSummaryTransaction } from "@/services/finance";
+import { useTransactionStore } from "@/stores/transactionStore";
 
-export function useSummary() {
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+export const useSummary = () => {
+  const [summary, setSummary] = useState({
+    balance: 0,
+    totalIncome: 0,
+    totalExpense: 0,
+  });
+
+  const { transactions } = useTransactionStore(); // ambil transaksi dari store
+
+  const fetchSummary = async () => {
+    const response = await getSummaryTransaction();
+    setSummary(response.data);
+  };
 
   useEffect(() => {
-    //   const fetchSummary = async () => {
-    async function fetchSummary() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BUDGET}/summary`,
-          {
-            credentials: "include",
-          },
-        );
-        const data = await res.json();
-        setSummary(data.data);
-      } catch (error) {
-        setError((error as Error).message);
-      } finally {
-        setLoading(false);
-      }
-    }
     fetchSummary();
-  }, []);
+  }, [transactions]); // refetch setiap kali transaksi berubah
 
-  return { summary, loading, error };
-}
+  return { summary, fetchSummary };
+};

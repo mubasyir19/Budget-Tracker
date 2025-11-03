@@ -32,9 +32,6 @@ export default function RegisterPage() {
     try {
       const response = await register(formData);
 
-      console.log("form login = ", formData);
-      console.log("isi response = ", response);
-
       toast.success("Berhasil buat akun");
 
       setFormData({

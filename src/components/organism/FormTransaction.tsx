@@ -1,14 +1,15 @@
 "use client";
 
-import { useTransactions } from "@/hooks/useTransactions";
+import { useTransactionStore } from "@/stores/transactionStore";
 import { Category, TransactionForm } from "@/types/transaction";
 // import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
 
 export default function FormTransaction() {
-  // const router = useRouter();
-  const { fetchTransaction, addTransaction } = useTransactions();
+  const { isLoadingStore, isErrorStore, fetchTransaction, addTransaction } =
+    useTransactionStore();
+
   const [formData, setFormData] = useState<TransactionForm>({
     description: "",
     amount: 0,
@@ -48,7 +49,6 @@ export default function FormTransaction() {
       toast.success("Berhasil tambah data");
 
       await fetchTransaction();
-      // router.refresh();
     } catch (error) {
       console.log("an error occured = ", error);
       setError((error as Error).message);
@@ -66,7 +66,7 @@ export default function FormTransaction() {
           className={`w-1/2 cursor-pointer rounded-lg border px-4 py-2 text-xs font-medium transition lg:text-sm ${
             formData.type === "income"
               ? "border-green-500 bg-green-500 text-white"
-              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
+              : "border-green-500 bg-white text-gray-700 hover:bg-gray-100"
           }`}
         >
           💰 Pemasukan
@@ -78,7 +78,7 @@ export default function FormTransaction() {
           className={`w-1/2 cursor-pointer rounded-lg border px-4 py-2 text-xs font-medium transition lg:text-sm ${
             formData.type === "expense"
               ? "border-red-500 bg-red-500 text-white"
-              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
+              : "border-red-500 bg-white text-gray-700 hover:bg-gray-100"
           }`}
         >
           💸 Pengeluaran

@@ -34,7 +34,9 @@ export interface Transaction {
 }
 
 export interface TransactionStats {
-  todayCount: number;
-  monthCount: number;
-  dailyAverage: number;
+  dailyIncome: number;
+  monthlyIncome: number;
+  dailyExpense: number;
+  monthlyExpense: number;
+  averageDailyExpense: number;
 }
